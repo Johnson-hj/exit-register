@@ -12,4 +12,4 @@ pnpm dev
 ## 线上地址
 
 - 登记页：https://johnson-hj.github.io/exit-register/#/register
-- 二维码页：https://johnson-hj.github.io/exit-register/#/qr
+<!-- - 二维码页：https://johnson-hj.github.io/exit-register/#/qr -->

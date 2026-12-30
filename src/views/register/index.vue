@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { showFailToast, showSuccessToast } from 'vant'
-import { createRecord, exportRecords } from '@/api/records'
+import { createRecord, exportRecords, nowText } from '@/api/records'
 import 'vant/es/toast/style'
 
 defineOptions({ name: 'Register' })
@@ -10,6 +10,7 @@ const fields = [
   { prop: 'phone', label: '手机号', placeholder: '请输入11位手机号', inputType: 'tel' },
   { prop: 'plateNo', label: '车牌号', placeholder: '请输入车牌号', inputType: 'text' },
   { prop: 'netWeight', label: '净重', placeholder: '请输入净重', inputType: 'number' },
+  { prop: 'exitTime', label: '出场时间', placeholder: '请输入出场时间', inputType: 'text' },
 ]
 
 const form = reactive<any>({
@@ -17,6 +18,7 @@ const form = reactive<any>({
   phone: '',
   plateNo: '',
   netWeight: '',
+  exitTime: nowText(),
 })
 
 const submitting = ref(false)
@@ -28,6 +30,7 @@ function validate() {
   if (!String(form.plateNo).trim()) return '请输入车牌号'
   const netWeight = Number(form.netWeight)
   if (!Number.isFinite(netWeight) || netWeight <= 0) return '净重须为大于0的数字'
+  if (!String(form.exitTime).trim()) return '请输入出场时间'
   return ''
 }
 
@@ -45,12 +48,14 @@ async function submit() {
       phone: String(form.phone).trim(),
       plateNo: String(form.plateNo).trim(),
       netWeight: Number(form.netWeight),
+      exitTime: String(form.exitTime).trim(),
     })
     showSuccessToast(`登记成功 ${res?.data?.exitTime ?? ''}`)
     form.driverName = ''
     form.phone = ''
     form.plateNo = ''
     form.netWeight = ''
+    form.exitTime = nowText()
   } catch (error: any) {
     showFailToast(error?.message || '提交失败')
   } finally {
@@ -84,16 +89,6 @@ async function exportFile() {
           class="field"
         />
       </div>
-
-      <div class="row">
-        <div class="label">出场时间</div>
-        <van-field
-          model-value="提交时自动生成"
-          readonly
-          :border="false"
-          class="field"
-        />
-      </div>
     </div>
 
     <div class="footer">
@@ -107,21 +102,21 @@ async function exportFile() {
   </div>
 </template>
 
-<style scoped>
+<style lang="scss" scoped>
 .page {
   display: flex;
   flex-direction: column;
-  height: 100%;
-  background: #f5f7fa;
+  min-height: 100%;
+  background: #fff;
 }
 
 .body {
   display: flex;
   flex: 1;
   flex-direction: column;
-  gap: 8px;
+  gap: 16px;
   overflow-y: auto;
-  padding-bottom: 140px;
+  padding: 16px 0 160px;
 }
 
 .row {
@@ -151,7 +146,7 @@ async function exportFile() {
   z-index: 50;
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 12px;
   padding: 16px;
   background: #fff;
 }

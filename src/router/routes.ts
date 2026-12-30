@@ -17,15 +17,15 @@ const routes: Array<RouteRecordRaw> = [
           noCache: true,
         },
       },
-      {
-        path: 'qr',
-        name: 'Qr',
-        component: () => import('@/views/qr/index.vue'),
-        meta: {
-          title: '厂区登记码',
-          noCache: true,
-        },
-      },
+      // {
+      //   path: 'qr',
+      //   name: 'Qr',
+      //   component: () => import('@/views/qr/index.vue'),
+      //   meta: {
+      //     title: '厂区登记码',
+      //     noCache: true,
+      //   },
+      // },
     ],
   },
   {

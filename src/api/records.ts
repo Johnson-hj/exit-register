@@ -4,7 +4,7 @@ function pad(value: number) {
   return String(value).padStart(2, '0')
 }
 
-function nowText() {
+export function nowText() {
   const date = new Date()
   return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())} ${pad(date.getHours())}:${pad(date.getMinutes())}:${pad(date.getSeconds())}`
 }
@@ -28,7 +28,7 @@ export async function createRecord(payload: any) {
     phone: String(payload?.phone ?? '').trim(),
     plateNo: String(payload?.plateNo ?? '').trim(),
     netWeight: Number(payload?.netWeight),
-    exitTime: nowText(),
+    exitTime: String(payload?.exitTime ?? '').trim() || nowText(),
   }
   const list = readRecords()
   list.unshift(record)
