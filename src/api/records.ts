@@ -1,4 +1,10 @@
-const STORE_KEY = 'exit-register-records'
+const exportColumns = [
+  { header: '司机姓名', key: 'driverName', width: 16 },
+  { header: '手机号', key: 'phone', width: 16 },
+  { header: '车牌号', key: 'plateNo', width: 14 },
+  { header: '净重', key: 'netWeight', width: 12 },
+  { header: '出场时间', key: 'exitTime', width: 22 },
+]
 
 function pad(value: number) {
   return String(value).padStart(2, '0')
@@ -9,48 +15,54 @@ export function nowText() {
   return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())} ${pad(date.getHours())}:${pad(date.getMinutes())}:${pad(date.getSeconds())}`
 }
 
-function readRecords() {
-  try {
-    return JSON.parse(localStorage.getItem(STORE_KEY) || '[]')
-  } catch {
-    return []
-  }
+function apiBase() {
+  return String(import.meta.env.VITE_API_BASE || '/api').replace(/\/$/, '')
 }
 
-function writeRecords(list: any[]) {
-  localStorage.setItem(STORE_KEY, JSON.stringify(list))
+async function request(url: string, options?: RequestInit) {
+  const res = await fetch(url, options)
+  const data = await res.json()
+  if (!res.ok) throw new Error(data?.message || '请求失败')
+  return data
+}
+
+function queryText(query: any) {
+  const params = new URLSearchParams()
+  if (query?.mode) params.set('mode', query.mode)
+  if (query?.day) params.set('day', query.day)
+  if (query?.month) params.set('month', query.month)
+  if (query?.start) params.set('start', query.start)
+  if (query?.end) params.set('end', query.end)
+  const text = params.toString()
+  return text ? `?${text}` : ''
+}
+
+function exportFileName(query: any) {
+  if (query?.mode === 'day') return `出厂登记-${query.day}.xlsx`
+  if (query?.mode === 'month') return `出厂登记-${query.month}.xlsx`
+  if (query?.mode === 'range') return `出厂登记-${query.start}至${query.end}.xlsx`
+  return '出厂登记.xlsx'
 }
 
 export async function createRecord(payload: any) {
-  const record = {
-    id: `${Date.now()}`,
-    driverName: String(payload?.driverName ?? '').trim(),
-    phone: String(payload?.phone ?? '').trim(),
-    plateNo: String(payload?.plateNo ?? '').trim(),
-    netWeight: Number(payload?.netWeight),
-    exitTime: String(payload?.exitTime ?? '').trim() || nowText(),
-  }
-  const list = readRecords()
-  list.unshift(record)
-  writeRecords(list)
-  return { data: record }
+  return request(`${apiBase()}/records`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'text/plain' },
+    body: JSON.stringify(payload),
+  })
 }
 
-export async function getRecordsByPhone(phone: string) {
-  const list = readRecords().filter((item: any) => item.phone === phone)
-  return { data: list }
+export async function getRecords(query?: any) {
+  return request(`${apiBase()}/records${queryText(query)}`)
 }
 
-const exportColumns = [
-  { header: '司机姓名', key: 'driverName', width: 16 },
-  { header: '手机号', key: 'phone', width: 16 },
-  { header: '车牌号', key: 'plateNo', width: 14 },
-  { header: '净重', key: 'netWeight', width: 12 },
-  { header: '出场时间', key: 'exitTime', width: 22 },
-]
+export async function getSummary(query?: any) {
+  return request(`${apiBase()}/summary${queryText(query)}`)
+}
 
-export async function exportRecords() {
-  const list = readRecords()
+export async function exportRecords(query?: any) {
+  const res = await getRecords(query)
+  const list = res?.data ?? []
   if (!list.length) return false
 
   const ExcelJS = (await import('exceljs')).default
@@ -74,7 +86,7 @@ export async function exportRecords() {
   const url = URL.createObjectURL(blob)
   const link = document.createElement('a')
   link.href = url
-  link.download = '出厂登记.xlsx'
+  link.download = exportFileName(query)
   link.click()
   URL.revokeObjectURL(url)
   return true

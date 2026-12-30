@@ -1,0 +1,35 @@
+{
+  "bsonType": "object",
+  "required": ["driverName", "phone", "plateNo", "netWeight", "exitTime"],
+  "permission": {
+    "read": false,
+    "create": false,
+    "update": false,
+    "delete": false
+  },
+  "properties": {
+    "_id": {
+      "description": "ID"
+    },
+    "driverName": {
+      "bsonType": "string",
+      "title": "司机姓名"
+    },
+    "phone": {
+      "bsonType": "string",
+      "title": "手机号"
+    },
+    "plateNo": {
+      "bsonType": "string",
+      "title": "车牌号"
+    },
+    "netWeight": {
+      "bsonType": "number",
+      "title": "净重"
+    },
+    "exitTime": {
+      "bsonType": "string",
+      "title": "出场时间"
+    }
+  }
+}

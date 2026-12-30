@@ -17,6 +17,15 @@ const routes: Array<RouteRecordRaw> = [
           noCache: true,
         },
       },
+      {
+        path: 'summary',
+        name: 'Summary',
+        component: () => import('@/views/summary/index.vue'),
+        meta: {
+          title: '汇总',
+          noCache: true,
+        },
+      },
       // {
       //   path: 'qr',
       //   name: 'Qr',

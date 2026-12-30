@@ -1,0 +1,11 @@
+{
+  "name": "exit-register",
+  "version": "1.0.0",
+  "main": "index.js",
+  "cloudfunction-config": {
+    "timeout": 20,
+    "memorySize": 512,
+    "path": "/exit-register",
+    "runtime": "Nodejs18"
+  }
+}
