@@ -41,6 +41,45 @@ export async function getRecordsByPhone(phone: string) {
   return { data: list }
 }
 
+const exportColumns = [
+  { header: '司机姓名', key: 'driverName', width: 16 },
+  { header: '手机号', key: 'phone', width: 16 },
+  { header: '车牌号', key: 'plateNo', width: 14 },
+  { header: '净重', key: 'netWeight', width: 12 },
+  { header: '出场时间', key: 'exitTime', width: 22 },
+]
+
+export async function exportRecords() {
+  const list = readRecords()
+  if (!list.length) return false
+
+  const ExcelJS = (await import('exceljs')).default
+  const workbook = new ExcelJS.Workbook()
+  const sheet = workbook.addWorksheet('出厂登记')
+  sheet.columns = exportColumns
+  list.forEach((item: any) => {
+    sheet.addRow({
+      driverName: item.driverName,
+      phone: item.phone,
+      plateNo: item.plateNo,
+      netWeight: item.netWeight,
+      exitTime: item.exitTime,
+    })
+  })
+
+  const buffer = await workbook.xlsx.writeBuffer()
+  const blob = new Blob([buffer], {
+    type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+  })
+  const url = URL.createObjectURL(blob)
+  const link = document.createElement('a')
+  link.href = url
+  link.download = '出厂登记.xlsx'
+  link.click()
+  URL.revokeObjectURL(url)
+  return true
+}
+
 export function getRegisterUrl() {
   return {
     data: {

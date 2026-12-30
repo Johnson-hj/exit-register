@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { showFailToast, showSuccessToast } from 'vant'
-import { createRecord } from '@/api/records'
+import { createRecord, exportRecords } from '@/api/records'
 import 'vant/es/toast/style'
 
 defineOptions({ name: 'Register' })
@@ -20,6 +20,7 @@ const form = reactive<any>({
 })
 
 const submitting = ref(false)
+const exporting = ref(false)
 
 function validate() {
   if (!String(form.driverName).trim()) return '请输入司机姓名'
@@ -56,6 +57,18 @@ async function submit() {
     submitting.value = false
   }
 }
+
+async function exportFile() {
+  exporting.value = true
+  try {
+    const ok = await exportRecords()
+    if (!ok) showFailToast('暂无记录')
+  } catch (error: any) {
+    showFailToast(error?.message || '导出失败')
+  } finally {
+    exporting.value = false
+  }
+}
 </script>
 
 <template>
@@ -87,6 +100,9 @@ async function submit() {
       <van-button type="primary" block color="#2F7CF6" :loading="submitting" @click="submit">
         提交登记
       </van-button>
+      <van-button block plain type="primary" color="#2F7CF6" :loading="exporting" @click="exportFile">
+        导出记录
+      </van-button>
     </div>
   </div>
 </template>
@@ -105,7 +121,7 @@ async function submit() {
   flex-direction: column;
   gap: 8px;
   overflow-y: auto;
-  padding-bottom: 80px;
+  padding-bottom: 140px;
 }
 
 .row {
@@ -133,6 +149,9 @@ async function submit() {
   bottom: 0;
   left: 0;
   z-index: 50;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
   padding: 16px;
   background: #fff;
 }
