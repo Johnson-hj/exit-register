@@ -3,7 +3,7 @@ import {
   createWebHashHistory,
 } from 'vue-router'
 import { useCachedViewStore } from '@/store/modules/cached-view'
-import { getLogin, isAdmin } from '@/utils/login'
+import { getLogin, isAdmin, isLijun } from '@/utils/login'
 import setPageTitle from '@/utils/set-page-title'
 import routes from './routes'
 
@@ -30,6 +30,10 @@ router.beforeEach((to, _from, next) => {
   }
   if (to.name === 'Summary' && !isAdmin(user)) {
     next('/records')
+    return
+  }
+  if (to.name === 'Drivers' && !isLijun(user)) {
+    next('/summary')
     return
   }
   if ((to.name === 'Register' || to.name === 'Records') && isAdmin(user)) {

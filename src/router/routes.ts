@@ -44,6 +44,15 @@ const routes: Array<RouteRecordRaw> = [
           noCache: true,
         },
       },
+      {
+        path: 'drivers',
+        name: 'Drivers',
+        component: () => import('@/views/drivers/index.vue'),
+        meta: {
+          title: '司机账号',
+          noCache: true,
+        },
+      },
       // {
       //   path: 'qr',
       //   name: 'Qr',

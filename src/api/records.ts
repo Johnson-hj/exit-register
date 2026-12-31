@@ -101,6 +101,50 @@ export async function exportRecords(query?: any) {
   return true
 }
 
+export async function loginByPassword(payload: any) {
+  return request(`${apiBase()}/login`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'text/plain' },
+    body: JSON.stringify(payload),
+  })
+}
+
+export async function changePassword(payload: any) {
+  return request(`${apiBase()}/password`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'text/plain' },
+    body: JSON.stringify(payload),
+  })
+}
+
+export async function getDrivers() {
+  return request(`${apiBase()}/drivers`)
+}
+
+export async function createDriver(payload: any) {
+  return request(`${apiBase()}/drivers`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'text/plain' },
+    body: JSON.stringify(payload),
+  })
+}
+
+export async function updateDriver(payload: any) {
+  return request(`${apiBase()}/drivers/update`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'text/plain' },
+    body: JSON.stringify(payload),
+  })
+}
+
+export async function deleteDriver(payload: any) {
+  return request(`${apiBase()}/drivers/delete`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'text/plain' },
+    body: JSON.stringify(payload),
+  })
+}
+
 export function getRegisterUrl() {
   return {
     data: {

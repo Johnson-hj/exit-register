@@ -1,12 +1,13 @@
 <script setup lang="ts">
 import { showFailToast, showSuccessToast } from 'vant'
 import { exportRecords, getSummary, nowText } from '@/api/records'
-import { clearLogin } from '@/utils/login'
+import { clearLogin, getLogin, isLijun } from '@/utils/login'
 import 'vant/es/toast/style'
 
 defineOptions({ name: 'Summary' })
 
 const router = useRouter()
+const lijun = isLijun(getLogin())
 
 const modes = [
   { mode: 'day', label: '按日' },
@@ -170,6 +171,9 @@ onMounted(() => {
     <div class="footer">
       <van-button type="primary" block color="#2F7CF6" :loading="exporting" @click="exportFile">
         导出
+      </van-button>
+      <van-button v-if="lijun" block plain type="primary" color="#2F7CF6" @click="router.push('/drivers')">
+        司机账号管理
       </van-button>
       <van-button block plain type="primary" color="#2F7CF6" @click="logout">
         退出

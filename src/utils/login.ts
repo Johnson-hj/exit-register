@@ -21,5 +21,10 @@ export function clearLogin() {
 }
 
 export function isAdmin(user?: any) {
-  return String(user?.name || '') === 'admin'
+  const name = String(user?.name || '')
+  return name === 'admin' || name === '李骏' || name === '会计'
+}
+
+export function isLijun(user?: any) {
+  return String(user?.name || '') === '李骏'
 }
