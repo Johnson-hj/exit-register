@@ -31,5 +31,15 @@ const { theme } = storeToRefs(darkModeStore)
   position: relative;
   height: 100%;
   width: 100%;
+  background: #f3f6fb;
+}
+
+:deep(.van-nav-bar) {
+  background: #f3f6fb;
+}
+
+:deep(.van-nav-bar__title) {
+  color: #1f2937;
+  font-weight: 600;
 }
 </style>

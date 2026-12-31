@@ -217,22 +217,18 @@ onMounted(() => {
   display: flex;
   flex-direction: column;
   gap: 16px;
-  min-height: 100%;
-  padding: 16px 16px 140px;
-  background: #fff;
+  min-height: calc(100vh - 46px);
+  padding: 16px 16px 0;
+  background: #f3f6fb;
 }
 
 .footer {
-  position: fixed;
-  right: 0;
-  bottom: 0;
-  left: 0;
-  z-index: 50;
   display: flex;
   flex-direction: column;
   gap: 12px;
-  padding: 16px;
-  background: #fff;
+  margin-top: auto;
+  padding: 16px 0;
+  background: #f3f6fb;
 }
 
 .modes {
@@ -247,7 +243,8 @@ onMounted(() => {
   justify-content: center;
   padding: 8px 0;
   color: #4b5563;
-  background: #f5f7fa;
+  background: #fff;
+  border-radius: 8px;
 }
 
 .mode.active {
@@ -285,7 +282,8 @@ onMounted(() => {
   flex-direction: column;
   gap: 8px;
   padding: 12px;
-  background: #f5f7fa;
+  background: #fff;
+  border-radius: 12px;
 }
 
 .num {
@@ -296,6 +294,7 @@ onMounted(() => {
 
 .list {
   display: flex;
+  flex: 1;
   flex-direction: column;
   gap: 12px;
 }
@@ -304,7 +303,9 @@ onMounted(() => {
   display: flex;
   flex-direction: column;
   gap: 6px;
-  padding: 12px 0;
+  padding: 14px;
+  background: #fff;
+  border-radius: 12px;
 }
 
 .name {
@@ -313,9 +314,23 @@ onMounted(() => {
 }
 
 .phone,
-.meta,
-.empty {
+.meta {
   color: #4b5563;
   font-size: 14px;
+}
+
+.empty {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  color: #9ca3af;
+  font-size: 15px;
+}
+
+:deep(.van-button) {
+  height: 44px;
+  border-radius: 10px;
+  font-size: 16px;
 }
 </style>

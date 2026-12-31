@@ -132,8 +132,8 @@ onMounted(loadList)
 .page {
   display: flex;
   flex-direction: column;
-  min-height: 100%;
-  background: #fff;
+  min-height: calc(100vh - 46px);
+  background: #f3f6fb;
 }
 
 .list {
@@ -141,14 +141,16 @@ onMounted(loadList)
   flex: 1;
   flex-direction: column;
   gap: 12px;
-  padding: 16px 16px 140px;
+  padding: 16px;
 }
 
 .item {
   display: flex;
   flex-direction: column;
-  gap: 6px;
-  padding: 12px 0;
+  gap: 8px;
+  padding: 14px;
+  background: #fff;
+  border-radius: 12px;
 }
 
 .name {
@@ -156,23 +158,30 @@ onMounted(loadList)
   font-size: 16px;
 }
 
-.meta,
-.empty {
+.meta {
   color: #4b5563;
   font-size: 14px;
 }
 
+.empty {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  color: #9ca3af;
+  font-size: 15px;
+}
+
 .footer {
-  position: fixed;
-  right: 0;
-  bottom: 0;
-  left: 0;
-  z-index: 50;
   display: flex;
   flex-direction: column;
   gap: 12px;
   padding: 16px;
-  background: #fff;
+  background: #f3f6fb;
+}
+
+:deep(.van-button) {
+  border-radius: 10px;
 }
 
 .edit {

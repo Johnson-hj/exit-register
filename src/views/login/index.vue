@@ -42,7 +42,7 @@ function submit() {
 
 <template>
   <div class="page">
-    <div class="body">
+    <div class="card">
       <div class="row">
         <div class="label">名字</div>
         <van-field
@@ -52,8 +52,6 @@ function submit() {
           class="field"
         />
       </div>
-    </div>
-    <div class="footer">
       <van-button type="primary" block color="#2F7CF6" :loading="submitting" @click="submit">
         进入
       </van-button>
@@ -65,55 +63,55 @@ function submit() {
 .page {
   display: flex;
   flex-direction: column;
-  min-height: 100%;
-  background: #fff;
+  align-items: center;
+  justify-content: center;
+  min-height: calc(100vh - 46px);
+  padding: 24px 16px;
+  background: #f3f6fb;
 }
 
-.body {
+.card {
   display: flex;
-  flex: 1;
   flex-direction: column;
-  gap: 16px;
-  padding: 16px 0 120px;
+  gap: 20px;
+  width: 100%;
+  padding: 24px 16px;
+  background: #fff;
+  border-radius: 16px;
 }
 
 .row {
   display: flex;
   align-items: center;
-  gap: 8px;
-  padding: 12px 16px;
+  gap: 12px;
+  padding: 4px 14px;
+  background: #f5f7fa;
+  border-radius: 10px;
 }
 
 .label {
   flex-shrink: 0;
   color: #4b5563;
-  font-size: 14px;
+  font-size: 15px;
 }
 
 .field {
   flex: 1;
 }
 
-.footer {
-  position: fixed;
-  right: 0;
-  bottom: 0;
-  left: 0;
-  z-index: 50;
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  padding: 16px;
-  background: #fff;
+:deep(.van-button) {
+  height: 44px;
+  border-radius: 10px;
+  font-size: 16px;
 }
 
 :deep(.field.van-cell) {
-  padding: 0;
+  padding: 10px 0;
   background: transparent;
 }
 
 :deep(.field .van-field__control) {
   color: #1f2937;
-  font-size: 14px;
+  font-size: 15px;
 }
 </style>
