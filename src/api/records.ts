@@ -45,22 +45,6 @@ function exportFileName(query: any) {
   return '出厂登记.xlsx'
 }
 
-export async function loginByPassword(payload: any) {
-  return request(`${apiBase()}/login`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'text/plain' },
-    body: JSON.stringify(payload),
-  })
-}
-
-export async function changePassword(payload: any) {
-  return request(`${apiBase()}/password`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'text/plain' },
-    body: JSON.stringify(payload),
-  })
-}
-
 export async function createRecord(payload: any) {
   return request(`${apiBase()}/records`, {
     method: 'POST',
