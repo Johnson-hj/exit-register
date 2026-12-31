@@ -60,8 +60,6 @@ async function loadDriverRecords(item: any) {
 }
 
 async function toggleDriver(item: any) {
-  if (!lijun)
-    return
   const key = driverKey(item)
   if (expandedKeys[key]) {
     expandedKeys[key] = false
@@ -237,8 +235,12 @@ onMounted(() => {
           <div class="name">{{ item.driverName }}</div>
           <div class="phone">{{ item.phone }}</div>
           <div class="meta">次数 {{ item.count }}　净重 {{ item.netWeight }}</div>
+          <div class="expand-tip">
+            <span>{{ expandedKeys[driverKey(item)] ? '收起' : '点击展开记录' }}</span>
+            <van-icon :name="expandedKeys[driverKey(item)] ? 'arrow-up' : 'arrow-down'" />
+          </div>
         </div>
-        <div v-if="lijun && expandedKeys[driverKey(item)]" class="records">
+        <div v-if="expandedKeys[driverKey(item)]" class="records">
           <div v-for="record in recordMap[driverKey(item)] || []" :key="record.id" class="record">
             <div class="record-info">
               <div class="record-line">车牌 {{ record.plateNo }}</div>
@@ -246,6 +248,7 @@ onMounted(() => {
               <div class="record-line">{{ record.exitTime }}</div>
             </div>
             <van-button
+              v-if="lijun"
               size="small"
               plain
               type="danger"
@@ -411,6 +414,14 @@ onMounted(() => {
   display: flex;
   flex-direction: column;
   gap: 6px;
+}
+
+.expand-tip {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  color: #2f7cf6;
+  font-size: 13px;
 }
 
 .records {
