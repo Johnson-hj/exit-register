@@ -116,6 +116,7 @@ function submit() {
   display: flex;
   align-items: center;
   gap: 12px;
+  margin-top: 16px;
   padding: 4px 14px;
   background: #f5f7fa;
   border-radius: 10px;
