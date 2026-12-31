@@ -1,7 +1,42 @@
 'use strict'
 
+const crypto = require('crypto')
 const db = uniCloud.database()
 const collection = db.collection('exit_records')
+const passwordCollection = db.collection('exit_passwords')
+const initPassword = '1Csnt@test.com'
+
+function hashPassword(text) {
+  return crypto.createHash('sha256').update(String(text)).digest('hex')
+}
+
+async function ensurePasswordCollection() {
+  try {
+    await db.createCollection('exit_passwords')
+  } catch (error) {}
+}
+
+async function findPasswordRow(name) {
+  await ensurePasswordCollection()
+  const res = await passwordCollection.where({ name }).limit(1).get()
+  return (res.data && res.data[0]) || null
+}
+
+async function currentPasswordHash(name) {
+  const row = await findPasswordRow(name)
+  if (row && row.password) return String(row.password)
+  return hashPassword(initPassword)
+}
+
+async function savePassword(name, password) {
+  const row = await findPasswordRow(name)
+  const hashed = hashPassword(password)
+  if (row && row._id) {
+    await passwordCollection.doc(row._id).update({ password: hashed })
+    return
+  }
+  await passwordCollection.add({ name, password: hashed })
+}
 
 function json(status, data) {
   return {
@@ -130,6 +165,29 @@ exports.main = async (event) => {
   try {
     const path = routePath(event)
     const query = queryOf(event)
+
+    if (path === '/login' && method === 'POST') {
+      const body = parseBody(event)
+      const name = String(body?.name || '').trim()
+      const password = String(body?.password || '')
+      if (!name) return json(400, { message: '请输入名字' })
+      if (!password) return json(400, { message: '请输入密码' })
+      if (hashPassword(password) !== await currentPasswordHash(name)) return json(400, { message: '密码错误' })
+      return json(200, { data: { name } })
+    }
+
+    if (path === '/password' && method === 'POST') {
+      const body = parseBody(event)
+      const name = String(body?.name || '').trim()
+      const oldPassword = String(body?.oldPassword || '')
+      const newPassword = String(body?.newPassword || '')
+      if (!name) return json(400, { message: '请输入名字' })
+      if (!oldPassword) return json(400, { message: '请输入原密码' })
+      if (!newPassword) return json(400, { message: '请输入新密码' })
+      if (hashPassword(oldPassword) !== await currentPasswordHash(name)) return json(400, { message: '原密码错误' })
+      await savePassword(name, newPassword)
+      return json(200, { data: { name } })
+    }
 
     if (path === '/records' && method === 'POST') {
       const body = parseBody(event)
