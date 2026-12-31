@@ -496,15 +496,22 @@ onMounted(() => {
   background: #fff !important;
 
   .van-dialog__header {
-    color: #1f2937;
+    color: #1f2937 !important;
   }
 
   .van-dialog__message {
-    color: #4b5563;
+    color: #4b5563 !important;
   }
 
-  .van-dialog__cancel {
-    color: #4b5563;
+  .van-dialog__footer,
+  .van-dialog__cancel,
+  .van-dialog__confirm {
+    background: #fff !important;
+  }
+
+  .van-dialog__cancel,
+  .van-dialog__confirm {
+    color: #1f2937 !important;
   }
 }
 </style>
