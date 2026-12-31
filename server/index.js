@@ -1,3 +1,4 @@
+import crypto from 'node:crypto'
 import fs from 'node:fs'
 import http from 'node:http'
 import path from 'node:path'
@@ -5,8 +6,31 @@ import { fileURLToPath } from 'node:url'
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const dataFile = path.resolve(root, 'data/records.json')
+const passwordFile = path.resolve(root, 'data/passwords.json')
 const distDir = path.resolve(root, 'dist')
 const port = Number(process.env.PORT || 5175)
+const initPassword = '1Csnt@test.com'
+
+function hashPassword(text) {
+  return crypto.createHash('sha256').update(String(text)).digest('hex')
+}
+
+function readPasswords() {
+  if (!fs.existsSync(passwordFile)) return {}
+  const raw = fs.readFileSync(passwordFile, 'utf-8')
+  if (!raw.trim()) return {}
+  return JSON.parse(raw)
+}
+
+function writePasswords(data) {
+  fs.mkdirSync(path.dirname(passwordFile), { recursive: true })
+  fs.writeFileSync(passwordFile, JSON.stringify(data, null, 2))
+}
+
+function currentPasswordHash(name) {
+  const data = readPasswords()
+  return data[name] || hashPassword(initPassword)
+}
 
 function readRecords() {
   if (!fs.existsSync(dataFile)) return []
@@ -99,6 +123,7 @@ function validate(body) {
   if (!/^1\d{10}$/.test(phone)) return '请输入11位手机号'
   if (!plateNo) return '请输入车牌号'
   if (!Number.isFinite(netWeight) || netWeight <= 0) return '净重须为大于0的数字'
+  if (!/^\d+(\.\d{1,4})?$/.test(String(body?.netWeight ?? '').trim())) return '净重最多四位小数'
   if (!exitTime) return '请输入出场时间'
   return ''
 }
@@ -155,6 +180,54 @@ const server = http.createServer(async (req, res) => {
   const url = new URL(req.url || '/', 'http://localhost')
 
   try {
+    if (url.pathname === '/api/login' && req.method === 'POST') {
+      const body = await readBody(req)
+      const name = String(body?.name ?? '').trim()
+      const password = String(body?.password ?? '')
+      if (!name) {
+        sendJson(res, 400, { message: '请输入名字' })
+        return
+      }
+      if (!password) {
+        sendJson(res, 400, { message: '请输入密码' })
+        return
+      }
+      if (hashPassword(password) !== currentPasswordHash(name)) {
+        sendJson(res, 400, { message: '密码错误' })
+        return
+      }
+      sendJson(res, 200, { data: { name } })
+      return
+    }
+
+    if (url.pathname === '/api/password' && req.method === 'POST') {
+      const body = await readBody(req)
+      const name = String(body?.name ?? '').trim()
+      const oldPassword = String(body?.oldPassword ?? '')
+      const newPassword = String(body?.newPassword ?? '')
+      if (!name) {
+        sendJson(res, 400, { message: '请输入名字' })
+        return
+      }
+      if (!oldPassword) {
+        sendJson(res, 400, { message: '请输入原密码' })
+        return
+      }
+      if (!newPassword) {
+        sendJson(res, 400, { message: '请输入新密码' })
+        return
+      }
+      if (hashPassword(oldPassword) !== currentPasswordHash(name)) {
+        sendJson(res, 400, { message: '原密码错误' })
+        return
+      }
+      const data = readPasswords()
+      data[name] = hashPassword(newPassword)
+      writePasswords(data)
+      sendJson(res, 200, { data: { name } })
+      return
+    }
+
     if (url.pathname === '/api/records' && req.method === 'POST') {
       const body = await readBody(req)
       const message = validate(body)
@@ -187,6 +260,10 @@ const server = http.createServer(async (req, res) => {
       }
       if (!Number.isFinite(netWeight) || netWeight <= 0) {
         sendJson(res, 400, { message: '净重须为大于0的数字' })
+        return
+      }
+      if (!/^\d+(\.\d{1,4})?$/.test(String(body?.netWeight ?? '').trim())) {
+        sendJson(res, 400, { message: '净重最多四位小数' })
         return
       }
       const list = readRecords()
