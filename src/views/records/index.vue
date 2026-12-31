@@ -45,6 +45,8 @@ function validate() {
   const netWeight = Number(form.netWeight)
   if (!Number.isFinite(netWeight) || netWeight <= 0)
     return '净重须为大于0的数字'
+  if (!/^\d+(\.\d{1,4})?$/.test(String(form.netWeight).trim()))
+    return '净重最多四位小数'
   return ''
 }
 

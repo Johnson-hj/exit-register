@@ -11,6 +11,7 @@ const route = useRoute()
 const name = ref('')
 const submitting = ref(false)
 const cardRef = ref<HTMLElement | null>(null)
+const titles = ['嘉峪关德丰物流石灰石', '运输车辆出厂登记']
 
 function keepCardVisible() {
   nextTick(() => {
@@ -58,7 +59,9 @@ function submit() {
 <template>
   <div class="page">
     <div ref="cardRef" class="card">
-      <div class="title">嘉峪关德丰物流石灰石运输车辆出厂登记</div>
+      <div class="title">
+        <div v-for="item in titles" :key="item">{{ item }}</div>
+      </div>
       <div class="row">
         <div class="label">名字</div>
         <van-field
@@ -98,6 +101,10 @@ function submit() {
 }
 
 .title {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
   color: #1f2937;
   font-size: 18px;
   font-weight: 600;

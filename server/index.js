@@ -99,6 +99,7 @@ function validate(body) {
   if (!/^1\d{10}$/.test(phone)) return '请输入11位手机号'
   if (!plateNo) return '请输入车牌号'
   if (!Number.isFinite(netWeight) || netWeight <= 0) return '净重须为大于0的数字'
+  if (!/^\d+(\.\d{1,4})?$/.test(String(body?.netWeight ?? '').trim())) return '净重最多四位小数'
   if (!exitTime) return '请输入出场时间'
   return ''
 }
@@ -187,6 +188,10 @@ const server = http.createServer(async (req, res) => {
       }
       if (!Number.isFinite(netWeight) || netWeight <= 0) {
         sendJson(res, 400, { message: '净重须为大于0的数字' })
+        return
+      }
+      if (!/^\d+(\.\d{1,4})?$/.test(String(body?.netWeight ?? '').trim())) {
+        sendJson(res, 400, { message: '净重最多四位小数' })
         return
       }
       const list = readRecords()

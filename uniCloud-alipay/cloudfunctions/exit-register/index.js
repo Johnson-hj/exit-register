@@ -90,6 +90,7 @@ function validate(body) {
   if (!/^1\d{10}$/.test(phone)) return '请输入11位手机号'
   if (!plateNo) return '请输入车牌号'
   if (!Number.isFinite(netWeight) || netWeight <= 0) return '净重须为大于0的数字'
+  if (!/^\d+(\.\d{1,4})?$/.test(String(body?.netWeight ?? '').trim())) return '净重最多四位小数'
   if (!exitTime) return '请输入出场时间'
   return ''
 }
@@ -151,6 +152,7 @@ exports.main = async (event) => {
       const netWeight = Number(body?.netWeight)
       if (!id) return json(400, { message: '记录不存在' })
       if (!Number.isFinite(netWeight) || netWeight <= 0) return json(400, { message: '净重须为大于0的数字' })
+      if (!/^\d+(\.\d{1,4})?$/.test(String(body?.netWeight ?? '').trim())) return json(400, { message: '净重最多四位小数' })
       const current = await collection.doc(id).get()
       const row = (current.data && current.data[0]) || null
       if (!row) return json(404, { message: '记录不存在' })
