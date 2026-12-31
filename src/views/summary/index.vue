@@ -1,13 +1,16 @@
 <script setup lang="ts">
-import { showFailToast, showSuccessToast } from 'vant'
-import { exportRecords, getSummary, nowText } from '@/api/records'
+import { showConfirmDialog, showFailToast, showSuccessToast } from 'vant'
+import { deleteRecord, exportRecords, getRecords, getSummary, nowText } from '@/api/records'
 import { clearLogin, getLogin, isLijun } from '@/utils/login'
 import 'vant/es/toast/style'
+import 'vant/es/dialog/style'
 
 defineOptions({ name: 'Summary' })
 
 const router = useRouter()
-const lijun = isLijun(getLogin())
+const user = getLogin()
+const operator = user?.name || ''
+const lijun = isLijun(user)
 
 const modes = [
   { mode: 'day', label: '按日' },
@@ -31,6 +34,69 @@ const endPickerValue = ref(nowText().slice(0, 10).split('-'))
 const summary = ref<any>({})
 const loading = ref(false)
 const exporting = ref(false)
+const recordMap = reactive<any>({})
+const expandedKeys = reactive<any>({})
+const deletingId = ref('')
+
+function driverKey(item: any) {
+  return `${item.driverName}-${item.phone}`
+}
+
+function resetExpand() {
+  Object.keys(recordMap).forEach(key => delete recordMap[key])
+  Object.keys(expandedKeys).forEach(key => delete expandedKeys[key])
+}
+
+async function loadDriverRecords(item: any) {
+  const res = await getRecords({
+    mode: mode.value,
+    day: day.value,
+    month: month.value,
+    start: start.value,
+    end: end.value,
+    driverName: item.driverName,
+  })
+  recordMap[driverKey(item)] = (res?.data ?? []).filter((row: any) => row.phone === item.phone)
+}
+
+async function toggleDriver(item: any) {
+  if (!lijun)
+    return
+  const key = driverKey(item)
+  if (expandedKeys[key]) {
+    expandedKeys[key] = false
+    return
+  }
+  expandedKeys[key] = true
+  try {
+    await loadDriverRecords(item)
+  } catch (error: any) {
+    expandedKeys[key] = false
+    showFailToast(error?.message || '加载失败')
+  }
+}
+
+async function removeRecord(item: any, record: any) {
+  try {
+    await showConfirmDialog({
+      title: '删除登记记录',
+      message: '删除后无法恢复，是否删除？',
+    })
+  } catch {
+    return
+  }
+  deletingId.value = record.id
+  try {
+    await deleteRecord({ id: record.id, operator })
+    showSuccessToast('已删除')
+    await loadDriverRecords(item)
+    await loadSummary()
+  } catch (error: any) {
+    showFailToast(error?.message || '删除失败')
+  } finally {
+    deletingId.value = ''
+  }
+}
 
 const totals = [
   { label: '登记次数', prop: 'count' },
@@ -62,28 +128,33 @@ async function loadSummary() {
 function onDayConfirm({ selectedValues }: any) {
   day.value = selectedValues.join('-')
   showDayPicker.value = false
+  resetExpand()
   loadSummary()
 }
 
 function onMonthConfirm({ selectedValues }: any) {
   month.value = selectedValues.join('-')
   showMonthPicker.value = false
+  resetExpand()
   loadSummary()
 }
 
 function onStartConfirm({ selectedValues }: any) {
   start.value = selectedValues.join('-')
   showStartPicker.value = false
+  resetExpand()
   loadSummary()
 }
 
 function onEndConfirm({ selectedValues }: any) {
   end.value = selectedValues.join('-')
   showEndPicker.value = false
+  resetExpand()
   loadSummary()
 }
 
 watch(mode, () => {
+  resetExpand()
   loadSummary()
 })
 
@@ -160,10 +231,33 @@ onMounted(() => {
     </div>
 
     <div class="list">
-      <div v-for="item in summary.drivers" :key="`${item.driverName}-${item.phone}`" class="driver">
-        <div class="name">{{ item.driverName }}</div>
-        <div class="phone">{{ item.phone }}</div>
-        <div class="meta">次数 {{ item.count }}　净重 {{ item.netWeight }}</div>
+      <div v-for="item in summary.drivers" :key="driverKey(item)" class="driver">
+        <div class="driver-head" @click="toggleDriver(item)">
+          <div class="name">{{ item.driverName }}</div>
+          <div class="phone">{{ item.phone }}</div>
+          <div class="meta">次数 {{ item.count }}　净重 {{ item.netWeight }}</div>
+        </div>
+        <div v-if="lijun && expandedKeys[driverKey(item)]" class="records">
+          <div v-for="record in recordMap[driverKey(item)] || []" :key="record.id" class="record">
+            <div class="record-info">
+              <div class="record-line">车牌 {{ record.plateNo }}</div>
+              <div class="record-line">净重 {{ record.netWeight }}</div>
+              <div class="record-line">{{ record.exitTime }}</div>
+            </div>
+            <van-button
+              size="small"
+              plain
+              type="danger"
+              :loading="deletingId === record.id"
+              @click.stop="removeRecord(item, record)"
+            >
+              删除
+            </van-button>
+          </div>
+          <div v-if="!(recordMap[driverKey(item)] && recordMap[driverKey(item)].length)" class="record-empty">
+            暂无记录
+          </div>
+        </div>
       </div>
       <div v-if="!loading && !(summary.drivers && summary.drivers.length)" class="empty">暂无记录</div>
     </div>
@@ -306,10 +400,48 @@ onMounted(() => {
 .driver {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 10px;
   padding: 14px;
   background: #fff;
   border-radius: 12px;
+}
+
+.driver-head {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.records {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-top: 10px;
+  border-top: 1px solid #eef2f7;
+}
+
+.record {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.record-info {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.record-line {
+  color: #4b5563;
+  font-size: 13px;
+}
+
+.record-empty {
+  color: #9ca3af;
+  font-size: 13px;
+  text-align: center;
 }
 
 .name {

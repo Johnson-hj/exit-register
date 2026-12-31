@@ -61,6 +61,14 @@ export async function updateRecord(payload: any) {
   })
 }
 
+export async function deleteRecord(payload: any) {
+  return request(`${apiBase()}/records/delete`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'text/plain' },
+    body: JSON.stringify(payload),
+  })
+}
+
 export async function getRecords(query?: any) {
   return request(`${apiBase()}/records${queryText(query)}`)
 }

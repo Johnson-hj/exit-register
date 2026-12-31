@@ -364,6 +364,18 @@ exports.main = async (event) => {
       return json(200, { data: { id, driverName: row.driverName, phone: row.phone, plateNo: row.plateNo, netWeight, exitTime: row.exitTime } })
     }
 
+    if (path === '/records/delete' && method === 'POST') {
+      const body = parseBody(event)
+      if (!isManagerOperator(body)) return json(403, { message: '无权限' })
+      const id = String(body?.id || '').trim()
+      if (!id) return json(400, { message: '记录不存在' })
+      const current = await collection.doc(id).get()
+      const row = (current.data && current.data[0]) || null
+      if (!row) return json(404, { message: '记录不存在' })
+      await collection.doc(id).remove()
+      return json(200, { data: { id } })
+    }
+
     if (path === '/records' && method === 'GET') {
       const list = (await readAll()).filter(item => matchQuery(item, query) && matchDriver(item, query))
       return json(200, { data: list })
