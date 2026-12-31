@@ -492,7 +492,10 @@ onMounted(() => {
   font-size: 16px;
 }
 
-:global(.delete-dialog) {
+</style>
+
+<style lang="scss">
+.delete-dialog {
   background: #fff !important;
 
   .van-dialog__header {
