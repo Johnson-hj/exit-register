@@ -2,7 +2,7 @@
 import { showFailToast, showSuccessToast } from 'vant'
 import { changePassword, loginByPassword } from '@/api/records'
 import { findDriver } from '@/data/drivers'
-import { setLogin } from '@/utils/login'
+import { isAdmin, setLogin } from '@/utils/login'
 import 'vant/es/toast/style'
 
 defineOptions({ name: 'Login' })
@@ -20,7 +20,20 @@ const passwordForm = reactive<any>({
   newPassword: '',
 })
 const cardRef = ref<HTMLElement | null>(null)
+const pageRef = ref<HTMLElement | null>(null)
 const titles = ['嘉峪关德丰物流石灰石', '运输车辆出厂登记']
+
+function keyboardOffset() {
+  const viewport = window.visualViewport
+  if (!viewport)
+    return 0
+  return Math.max(0, window.innerHeight - viewport.height - viewport.offsetTop)
+}
+
+function updateKeyboardOffset() {
+  const offset = showPassword.value ? keyboardOffset() : 0
+  pageRef.value?.style.setProperty('--keyboard-offset', `${offset}px`)
+}
 
 function keepCardVisible() {
   nextTick(() => {
@@ -28,12 +41,37 @@ function keepCardVisible() {
   })
 }
 
+function keepPasswordVisible() {
+  updateKeyboardOffset()
+  nextTick(() => {
+    updateKeyboardOffset()
+    const active = document.activeElement as HTMLElement | null
+    active?.scrollIntoView({ block: 'nearest' })
+  })
+}
+
+function onViewportChange() {
+  if (showPassword.value) {
+    keepPasswordVisible()
+    return
+  }
+  keepCardVisible()
+}
+
+watch(showPassword, (show) => {
+  if (!show)
+    updateKeyboardOffset()
+})
+
 onMounted(() => {
-  window.visualViewport?.addEventListener('resize', keepCardVisible)
+  window.visualViewport?.addEventListener('resize', onViewportChange)
+  window.visualViewport?.addEventListener('scroll', onViewportChange)
 })
 
 onUnmounted(() => {
-  window.visualViewport?.removeEventListener('resize', keepCardVisible)
+  window.visualViewport?.removeEventListener('resize', onViewportChange)
+  window.visualViewport?.removeEventListener('scroll', onViewportChange)
+  pageRef.value?.style.removeProperty('--keyboard-offset')
 })
 
 function openPassword() {
@@ -49,7 +87,7 @@ async function savePassword() {
     showFailToast('请输入名字')
     return
   }
-  if (text !== 'admin' && !findDriver(text)) {
+  if (!isAdmin({ name: text }) && !findDriver(text)) {
     showFailToast('未备案，无法修改')
     return
   }
@@ -92,9 +130,9 @@ async function submit() {
 
   submitting.value = true
   try {
-    if (text === 'admin') {
-      await loginByPassword({ name: 'admin', password: String(password.value) })
-      setLogin({ name: 'admin', role: 'admin' })
+    if (isAdmin({ name: text })) {
+      await loginByPassword({ name: text, password: String(password.value) })
+      setLogin({ name: text, role: 'admin' })
       router.replace(String(route.query.redirect || '/summary'))
       return
     }
@@ -118,7 +156,7 @@ async function submit() {
 </script>
 
 <template>
-  <div class="page">
+  <div ref="pageRef" class="page">
     <div ref="cardRef" class="card">
       <div class="title">
         <div v-for="item in titles" :key="item">{{ item }}</div>
@@ -160,6 +198,7 @@ async function submit() {
             placeholder="请输入名字"
             :border="false"
             class="field"
+            @focus="keepPasswordVisible"
           />
         </div>
         <div class="row">
@@ -170,6 +209,7 @@ async function submit() {
             placeholder="请输入原密码"
             :border="false"
             class="field"
+            @focus="keepPasswordVisible"
           />
         </div>
         <div class="row">
@@ -180,6 +220,7 @@ async function submit() {
             placeholder="请输入新密码"
             :border="false"
             class="field"
+            @focus="keepPasswordVisible"
           />
         </div>
         <van-button type="primary" block color="#2F7CF6" :loading="saving" @click="savePassword">
@@ -266,6 +307,8 @@ async function submit() {
 }
 
 .edit-popup {
+  bottom: var(--keyboard-offset, 0px);
+  max-height: calc(100% - var(--keyboard-offset, 0px));
   background: #fff;
 }
 
