@@ -33,6 +33,7 @@ function queryText(query: any) {
   if (query?.month) params.set('month', query.month)
   if (query?.start) params.set('start', query.start)
   if (query?.end) params.set('end', query.end)
+  if (query?.driverName) params.set('driverName', query.driverName)
   const text = params.toString()
   return text ? `?${text}` : ''
 }
@@ -46,6 +47,14 @@ function exportFileName(query: any) {
 
 export async function createRecord(payload: any) {
   return request(`${apiBase()}/records`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'text/plain' },
+    body: JSON.stringify(payload),
+  })
+}
+
+export async function updateRecord(payload: any) {
+  return request(`${apiBase()}/records/update`, {
     method: 'POST',
     headers: { 'Content-Type': 'text/plain' },
     body: JSON.stringify(payload),

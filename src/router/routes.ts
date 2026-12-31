@@ -9,11 +9,29 @@ const routes: Array<RouteRecordRaw> = [
     redirect: { name: 'Register' },
     children: [
       {
+        path: 'login',
+        name: 'Login',
+        component: () => import('@/views/login/index.vue'),
+        meta: {
+          title: '登录',
+          noCache: true,
+        },
+      },
+      {
         path: 'register',
         name: 'Register',
         component: () => import('@/views/register/index.vue'),
         meta: {
           title: '出厂登记',
+          noCache: true,
+        },
+      },
+      {
+        path: 'records',
+        name: 'Records',
+        component: () => import('@/views/records/index.vue'),
+        meta: {
+          title: '我的登记',
           noCache: true,
         },
       },

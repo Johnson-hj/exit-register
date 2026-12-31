@@ -60,7 +60,10 @@ function matchQuery(item, query) {
 }
 
 function filterRecords(query) {
-  return readRecords().filter(item => matchQuery(item, query))
+  return readRecords().filter((item) => {
+    if (query.driverName && item.driverName !== query.driverName) return false
+    return matchQuery(item, query)
+  })
 }
 
 function buildSummary(list) {
@@ -107,6 +110,7 @@ function queryFromUrl(url) {
     month: String(url.searchParams.get('month') ?? ''),
     start: String(url.searchParams.get('start') ?? ''),
     end: String(url.searchParams.get('end') ?? ''),
+    driverName: String(url.searchParams.get('driverName') ?? ''),
   }
 }
 
@@ -170,6 +174,38 @@ const server = http.createServer(async (req, res) => {
       list.unshift(record)
       writeRecords(list)
       sendJson(res, 200, { data: record })
+      return
+    }
+
+    if (url.pathname === '/api/records/update' && req.method === 'POST') {
+      const body = await readBody(req)
+      const message = validate(body)
+      const id = String(body?.id ?? '').trim()
+      if (!id) {
+        sendJson(res, 400, { message: '记录不存在' })
+        return
+      }
+      if (message) {
+        sendJson(res, 400, { message })
+        return
+      }
+      const list = readRecords()
+      const row = list.find(item => item.id === id)
+      if (!row) {
+        sendJson(res, 404, { message: '记录不存在' })
+        return
+      }
+      if (row.driverName !== String(body.driverName).trim()) {
+        sendJson(res, 400, { message: '只能修改自己的登记' })
+        return
+      }
+      row.driverName = String(body.driverName).trim()
+      row.phone = String(body.phone).trim()
+      row.plateNo = String(body.plateNo).trim()
+      row.netWeight = Number(body.netWeight)
+      row.exitTime = String(body.exitTime).trim()
+      writeRecords(list)
+      sendJson(res, 200, { data: row })
       return
     }
 

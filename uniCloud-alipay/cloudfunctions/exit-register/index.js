@@ -35,6 +35,7 @@ function queryOf(event) {
     month: String(query.month || ''),
     start: String(query.start || ''),
     end: String(query.end || ''),
+    driverName: String(query.driverName || ''),
   }
 }
 
@@ -49,6 +50,11 @@ function matchQuery(item, query) {
   if (query.mode === 'month') return date.slice(0, 7) === query.month
   if (query.mode === 'range') return date >= query.start && date <= query.end
   return true
+}
+
+function matchDriver(item, query) {
+  if (!query.driverName) return true
+  return item.driverName === query.driverName
 }
 
 function buildSummary(list) {
@@ -139,8 +145,29 @@ exports.main = async (event) => {
       return json(200, { data: { id: addRes.id, ...record } })
     }
 
+    if (path === '/records/update' && method === 'POST') {
+      const body = parseBody(event)
+      const message = validate(body)
+      const id = String(body?.id || '').trim()
+      if (!id) return json(400, { message: '记录不存在' })
+      if (message) return json(400, { message })
+      const current = await collection.doc(id).get()
+      const row = (current.data && current.data[0]) || null
+      if (!row) return json(404, { message: '记录不存在' })
+      if (row.driverName !== String(body.driverName).trim()) return json(400, { message: '只能修改自己的登记' })
+      const record = {
+        driverName: String(body.driverName).trim(),
+        phone: String(body.phone).trim(),
+        plateNo: String(body.plateNo).trim(),
+        netWeight: Number(body.netWeight),
+        exitTime: String(body.exitTime).trim(),
+      }
+      await collection.doc(id).update(record)
+      return json(200, { data: { id, ...record } })
+    }
+
     if (path === '/records' && method === 'GET') {
-      const list = (await readAll()).filter(item => matchQuery(item, query))
+      const list = (await readAll()).filter(item => matchQuery(item, query) && matchDriver(item, query))
       return json(200, { data: list })
     }
 

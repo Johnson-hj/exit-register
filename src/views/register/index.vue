@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { showFailToast, showSuccessToast } from 'vant'
 import { createRecord, exportRecords, nowText } from '@/api/records'
+import { clearLogin, getLogin } from '@/utils/login'
 import 'vant/es/toast/style'
 
 const router = useRouter()
@@ -28,6 +29,14 @@ const form = reactive<any>({
   netWeight: '',
   exitTime: nowText(),
 })
+
+function fillDriver() {
+  const user = getLogin()
+  form.driverName = user?.name || ''
+  form.phone = user?.phone || ''
+}
+
+onMounted(fillDriver)
 
 const submitting = ref(false)
 const exporting = ref(false)
@@ -64,20 +73,20 @@ async function submit() {
   }
 
   submitting.value = true
+  const user = getLogin()
   try {
     const res = await createRecord({
-      driverName: String(form.driverName).trim(),
-      phone: String(form.phone).trim(),
+      driverName: user?.name || String(form.driverName).trim(),
+      phone: user?.phone || String(form.phone).trim(),
       plateNo: String(form.plateNo).trim(),
       netWeight: Number(form.netWeight),
       exitTime: String(form.exitTime).trim(),
     })
     showSuccessToast(`登记成功 ${res?.data?.exitTime ?? ''}`)
-    form.driverName = ''
-    form.phone = ''
     form.plateNo = ''
     form.netWeight = ''
     form.exitTime = nowText()
+    fillDriver()
   } catch (error: any) {
     showFailToast(error?.message || '提交失败')
   } finally {
@@ -85,6 +94,7 @@ async function submit() {
   }
 }
 
+// 登记页导出入口已隐藏，函数保留
 function openExport() {
   const today = nowText().slice(0, 10)
   const month = today.slice(0, 7)
@@ -117,6 +127,11 @@ function onStartConfirm({ selectedValues }: any) {
 function onEndConfirm({ selectedValues }: any) {
   exportEnd.value = selectedValues.join('-')
   showEndPicker.value = false
+}
+
+function logout() {
+  clearLogin()
+  router.replace('/login')
 }
 
 async function exportFile() {
@@ -153,6 +168,7 @@ async function exportFile() {
           v-model="form[item.prop]"
           :type="item.inputType as any"
           :placeholder="item.placeholder"
+          :readonly="item.prop === 'driverName' || item.prop === 'phone'"
           :border="false"
           class="field"
         />
@@ -163,12 +179,18 @@ async function exportFile() {
       <van-button type="primary" block color="#2F7CF6" :loading="submitting" @click="submit">
         提交登记
       </van-button>
-      <van-button block plain type="primary" color="#2F7CF6" @click="openExport">
+      <van-button block plain type="primary" color="#2F7CF6" @click="router.push('/records')">
+        我的登记
+      </van-button>
+      <van-button block plain type="primary" color="#2F7CF6" @click="logout">
+        退出
+      </van-button>
+      <!-- <van-button block plain type="primary" color="#2F7CF6" @click="openExport">
         导出记录
       </van-button>
       <van-button block plain type="primary" color="#2F7CF6" @click="router.push('/summary')">
         汇总
-      </van-button>
+      </van-button> -->
     </div>
 
     <van-popup v-model:show="showExport" position="bottom" round>

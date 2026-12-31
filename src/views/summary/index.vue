@@ -1,9 +1,12 @@
 <script setup lang="ts">
-import { showFailToast } from 'vant'
-import { getSummary, nowText } from '@/api/records'
+import { showFailToast, showSuccessToast } from 'vant'
+import { exportRecords, getSummary, nowText } from '@/api/records'
+import { clearLogin } from '@/utils/login'
 import 'vant/es/toast/style'
 
 defineOptions({ name: 'Summary' })
+
+const router = useRouter()
 
 const modes = [
   { mode: 'day', label: '按日' },
@@ -26,6 +29,7 @@ const startPickerValue = ref(nowText().slice(0, 10).split('-'))
 const endPickerValue = ref(nowText().slice(0, 10).split('-'))
 const summary = ref<any>({})
 const loading = ref(false)
+const exporting = ref(false)
 
 const totals = [
   { label: '登记次数', prop: 'count' },
@@ -82,6 +86,33 @@ watch(mode, () => {
   loadSummary()
 })
 
+async function exportFile() {
+  exporting.value = true
+  try {
+    const ok = await exportRecords({
+      mode: mode.value,
+      day: day.value,
+      month: month.value,
+      start: start.value,
+      end: end.value,
+    })
+    if (!ok)
+      showFailToast('暂无记录')
+    else showSuccessToast('已导出')
+  }
+  catch (error: any) {
+    showFailToast(error?.message || '导出失败')
+  }
+  finally {
+    exporting.value = false
+  }
+}
+
+function logout() {
+  clearLogin()
+  router.replace('/login')
+}
+
 onMounted(() => {
   loadSummary()
 })
@@ -136,6 +167,15 @@ onMounted(() => {
       <div v-if="!loading && !(summary.drivers && summary.drivers.length)" class="empty">暂无记录</div>
     </div>
 
+    <div class="footer">
+      <van-button type="primary" block color="#2F7CF6" :loading="exporting" @click="exportFile">
+        导出
+      </van-button>
+      <van-button block plain type="primary" color="#2F7CF6" @click="logout">
+        退出
+      </van-button>
+    </div>
+
     <van-popup v-model:show="showDayPicker" position="bottom" round>
       <van-date-picker
         v-model="dayPickerValue"
@@ -178,6 +218,19 @@ onMounted(() => {
   flex-direction: column;
   gap: 16px;
   min-height: 100%;
+  padding: 16px 16px 140px;
+  background: #fff;
+}
+
+.footer {
+  position: fixed;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 50;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
   padding: 16px;
   background: #fff;
 }
