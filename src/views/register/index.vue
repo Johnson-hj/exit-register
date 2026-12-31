@@ -298,6 +298,7 @@ async function exportFile() {
 
 .label {
   flex-shrink: 0;
+  width: 4em;
   color: #4b5563;
   font-size: 14px;
   white-space: nowrap;
