@@ -232,11 +232,13 @@ onMounted(() => {
     <div class="list">
       <div v-for="item in summary.drivers" :key="driverKey(item)" class="driver">
         <div class="driver-head" @click="toggleDriver(item)">
-          <div class="name">{{ item.driverName }}</div>
-          <div class="phone">{{ item.phone }}</div>
-          <div class="meta">次数 {{ item.count }}　净重 {{ item.netWeight }}</div>
+          <div class="driver-info">
+            <div class="name">{{ item.driverName }}</div>
+            <div class="phone">{{ item.phone }}</div>
+            <div class="meta">次数 {{ item.count }}　净重 {{ item.netWeight }}</div>
+          </div>
           <div class="expand-tip">
-            <span>{{ expandedKeys[driverKey(item)] ? '收起' : '点击展开记录' }}</span>
+            <span>{{ expandedKeys[driverKey(item)] ? '收起' : '展开记录' }}</span>
             <van-icon :name="expandedKeys[driverKey(item)] ? 'arrow-up' : 'arrow-down'" />
           </div>
         </div>
@@ -412,12 +414,20 @@ onMounted(() => {
 
 .driver-head {
   display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.driver-info {
+  display: flex;
+  flex: 1;
   flex-direction: column;
   gap: 6px;
 }
 
 .expand-tip {
   display: flex;
+  flex-shrink: 0;
   align-items: center;
   gap: 4px;
   color: #2f7cf6;
