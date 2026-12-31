@@ -107,7 +107,7 @@ onMounted(loadList)
       </van-button>
     </div>
 
-    <van-popup v-model:show="showEdit" position="bottom" round>
+    <van-popup v-model:show="showEdit" position="bottom" round class="edit-popup">
       <div class="edit">
         <div class="title">修改净重</div>
         <!-- <div class="row">
@@ -186,11 +186,16 @@ onMounted(loadList)
   border-radius: 10px;
 }
 
+.edit-popup {
+  background: #fff;
+}
+
 .edit {
   display: flex;
   flex-direction: column;
   gap: 16px;
   padding: 16px;
+  background: #fff;
 }
 
 .title {
