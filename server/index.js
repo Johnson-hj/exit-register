@@ -179,14 +179,14 @@ const server = http.createServer(async (req, res) => {
 
     if (url.pathname === '/api/records/update' && req.method === 'POST') {
       const body = await readBody(req)
-      const message = validate(body)
       const id = String(body?.id ?? '').trim()
+      const netWeight = Number(body?.netWeight)
       if (!id) {
         sendJson(res, 400, { message: '记录不存在' })
         return
       }
-      if (message) {
-        sendJson(res, 400, { message })
+      if (!Number.isFinite(netWeight) || netWeight <= 0) {
+        sendJson(res, 400, { message: '净重须为大于0的数字' })
         return
       }
       const list = readRecords()
@@ -199,11 +199,7 @@ const server = http.createServer(async (req, res) => {
         sendJson(res, 400, { message: '只能修改自己的登记' })
         return
       }
-      row.driverName = String(body.driverName).trim()
-      row.phone = String(body.phone).trim()
-      row.plateNo = String(body.plateNo).trim()
-      row.netWeight = Number(body.netWeight)
-      row.exitTime = String(body.exitTime).trim()
+      row.netWeight = netWeight
       writeRecords(list)
       sendJson(res, 200, { data: row })
       return

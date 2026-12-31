@@ -42,13 +42,9 @@ function openEdit(item: any) {
 }
 
 function validate() {
-  if (!String(form.plateNo).trim())
-    return '请输入车牌号'
   const netWeight = Number(form.netWeight)
   if (!Number.isFinite(netWeight) || netWeight <= 0)
     return '净重须为大于0的数字'
-  if (!String(form.exitTime).trim())
-    return '请输入出场时间'
   return ''
 }
 
@@ -64,10 +60,7 @@ async function save() {
     await updateRecord({
       id: form.id,
       driverName: user?.name,
-      phone: user?.phone,
-      plateNo: String(form.plateNo).trim(),
       netWeight: Number(form.netWeight),
-      exitTime: String(form.exitTime).trim(),
     })
     showSuccessToast('已修改')
     showEdit.value = false
@@ -114,19 +107,19 @@ onMounted(loadList)
 
     <van-popup v-model:show="showEdit" position="bottom" round>
       <div class="edit">
-        <div class="title">修改登记</div>
-        <div class="row">
+        <div class="title">修改净重</div>
+        <!-- <div class="row">
           <div class="label">车牌号</div>
           <van-field v-model="form.plateNo" placeholder="请输入车牌号" :border="false" class="field" />
-        </div>
+        </div> -->
         <div class="row">
           <div class="label">净重</div>
           <van-field v-model="form.netWeight" type="number" placeholder="请输入净重" :border="false" class="field" />
         </div>
-        <div class="row">
+        <!-- <div class="row">
           <div class="label">出场时间</div>
           <van-field v-model="form.exitTime" placeholder="请输入出场时间" :border="false" class="field" />
-        </div>
+        </div> -->
         <van-button type="primary" block color="#2F7CF6" :loading="saving" @click="save">
           保存
         </van-button>

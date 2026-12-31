@@ -147,23 +147,16 @@ exports.main = async (event) => {
 
     if (path === '/records/update' && method === 'POST') {
       const body = parseBody(event)
-      const message = validate(body)
       const id = String(body?.id || '').trim()
+      const netWeight = Number(body?.netWeight)
       if (!id) return json(400, { message: '记录不存在' })
-      if (message) return json(400, { message })
+      if (!Number.isFinite(netWeight) || netWeight <= 0) return json(400, { message: '净重须为大于0的数字' })
       const current = await collection.doc(id).get()
       const row = (current.data && current.data[0]) || null
       if (!row) return json(404, { message: '记录不存在' })
       if (row.driverName !== String(body.driverName).trim()) return json(400, { message: '只能修改自己的登记' })
-      const record = {
-        driverName: String(body.driverName).trim(),
-        phone: String(body.phone).trim(),
-        plateNo: String(body.plateNo).trim(),
-        netWeight: Number(body.netWeight),
-        exitTime: String(body.exitTime).trim(),
-      }
-      await collection.doc(id).update(record)
-      return json(200, { data: { id, ...record } })
+      await collection.doc(id).update({ netWeight })
+      return json(200, { data: { id, driverName: row.driverName, phone: row.phone, plateNo: row.plateNo, netWeight, exitTime: row.exitTime } })
     }
 
     if (path === '/records' && method === 'GET') {
