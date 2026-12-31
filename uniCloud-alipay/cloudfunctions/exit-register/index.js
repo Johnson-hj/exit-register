@@ -334,6 +334,16 @@ exports.main = async (event) => {
       return json(200, { data: { id } })
     }
 
+    if (path === '/drivers/reset-password' && method === 'POST') {
+      const body = parseBody(event)
+      if (!isManagerOperator(body)) return json(403, { message: '无权限' })
+      const name = String(body?.name || '').trim()
+      if (!name) return json(400, { message: '请输入司机姓名' })
+      const pwdRow = await findPasswordRow(name)
+      if (pwdRow && pwdRow._id) await passwordCollection.doc(pwdRow._id).remove()
+      return json(200, { data: { name } })
+    }
+
     if (path === '/records' && method === 'POST') {
       const body = parseBody(event)
       const message = validate(body)

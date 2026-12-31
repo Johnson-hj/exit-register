@@ -79,7 +79,7 @@ async function removeRecord(item: any, record: any) {
     await showConfirmDialog({
       title: '删除登记记录',
       message: '删除后无法恢复，是否删除？',
-      className: 'delete-dialog',
+      className: 'confirm-dialog',
     })
   } catch {
     return
@@ -492,29 +492,4 @@ onMounted(() => {
   font-size: 16px;
 }
 
-</style>
-
-<style lang="scss">
-.delete-dialog {
-  background: #fff !important;
-
-  .van-dialog__header {
-    color: #1f2937 !important;
-  }
-
-  .van-dialog__message {
-    color: #4b5563 !important;
-  }
-
-  .van-dialog__footer,
-  .van-dialog__cancel,
-  .van-dialog__confirm {
-    background: #fff !important;
-  }
-
-  .van-dialog__cancel,
-  .van-dialog__confirm {
-    color: #1f2937 !important;
-  }
-}
 </style>

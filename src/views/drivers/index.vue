@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { showConfirmDialog, showFailToast, showSuccessToast } from 'vant'
-import { createDriver, deleteDriver, getDrivers, updateDriver } from '@/api/records'
+import { createDriver, deleteDriver, getDrivers, resetDriverPassword, updateDriver } from '@/api/records'
 import { getLogin } from '@/utils/login'
 import 'vant/es/toast/style'
 import 'vant/es/dialog/style'
@@ -82,11 +82,32 @@ async function save() {
   }
 }
 
+async function resetPassword(item: any) {
+  try {
+    await showConfirmDialog({
+      title: '重置密码',
+      message: `确定将 ${item.name} 的密码重置为初始密码 123456？`,
+      className: 'confirm-dialog',
+    })
+  }
+  catch {
+    return
+  }
+  try {
+    await resetDriverPassword({ name: item.name, operator })
+    showSuccessToast('密码已重置为 123456')
+  }
+  catch (error: any) {
+    showFailToast(error?.message || '重置失败')
+  }
+}
+
 async function remove(item: any) {
   try {
     await showConfirmDialog({
       title: '删除司机',
       message: `确定删除 ${item.name} 的账号？历史登记记录会保留。`,
+      className: 'confirm-dialog',
     })
   }
   catch {
@@ -116,6 +137,9 @@ onMounted(loadList)
         <div class="actions">
           <van-button size="small" plain type="primary" color="#2F7CF6" @click="openEdit(item)">
             编辑
+          </van-button>
+          <van-button size="small" plain type="primary" color="#2F7CF6" @click="resetPassword(item)">
+            重置密码
           </van-button>
           <van-button size="small" plain type="danger" @click="remove(item)">
             删除
@@ -199,7 +223,10 @@ onMounted(loadList)
 .actions {
   display: flex;
   flex-shrink: 0;
-  gap: 8px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 6px;
+  max-width: 60%;
 }
 
 .empty {

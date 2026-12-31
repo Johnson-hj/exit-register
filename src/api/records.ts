@@ -153,6 +153,14 @@ export async function deleteDriver(payload: any) {
   })
 }
 
+export async function resetDriverPassword(payload: any) {
+  return request(`${apiBase()}/drivers/reset-password`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'text/plain' },
+    body: JSON.stringify(payload),
+  })
+}
+
 export function getRegisterUrl() {
   return {
     data: {
