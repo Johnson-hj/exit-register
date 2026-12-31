@@ -10,6 +10,21 @@ const router = useRouter()
 const route = useRoute()
 const name = ref('')
 const submitting = ref(false)
+const cardRef = ref<HTMLElement | null>(null)
+
+function keepCardVisible() {
+  nextTick(() => {
+    cardRef.value?.scrollIntoView({ block: 'start' })
+  })
+}
+
+onMounted(() => {
+  window.visualViewport?.addEventListener('resize', keepCardVisible)
+})
+
+onUnmounted(() => {
+  window.visualViewport?.removeEventListener('resize', keepCardVisible)
+})
 
 function submit() {
   const text = String(name.value).trim()
@@ -42,7 +57,8 @@ function submit() {
 
 <template>
   <div class="page">
-    <div class="card">
+    <div ref="cardRef" class="card">
+      <div class="title">嘉峪关德丰物流石灰石运输车辆出厂登记</div>
       <div class="row">
         <div class="label">名字</div>
         <van-field
@@ -50,6 +66,7 @@ function submit() {
           placeholder="请输入名字"
           :border="false"
           class="field"
+          @focus="keepCardVisible"
         />
       </div>
       <van-button type="primary" block color="#2F7CF6" :loading="submitting" @click="submit">
@@ -64,8 +81,8 @@ function submit() {
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
-  min-height: calc(100vh - 46px);
+  justify-content: flex-start;
+  min-height: 100%;
   padding: 24px 16px;
   background: #f3f6fb;
 }
@@ -78,6 +95,14 @@ function submit() {
   padding: 24px 16px;
   background: #fff;
   border-radius: 16px;
+}
+
+.title {
+  color: #1f2937;
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1.5;
+  text-align: center;
 }
 
 .row {

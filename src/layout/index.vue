@@ -8,12 +8,14 @@ const { cachedViewList } = storeToRefs(cachedViewStore)
 
 const darkModeStore = useDarkModeStore()
 const { theme } = storeToRefs(darkModeStore)
+const route = useRoute()
 </script>
 
 <template>
   <div class="app-wrapper">
     <van-config-provider :theme="theme">
-      <NavBar />
+      <!-- <NavBar /> -->
+      <NavBar v-if="route.name !== 'Login'" />
       <router-view v-slot="{ Component }">
         <keep-alive :include="cachedViewList">
           <component :is="Component" />
